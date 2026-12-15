@@ -1,4 +1,4 @@
-import { Module, Request, Response } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { SharedAuthenticationModule } from './common/modules';
@@ -6,22 +6,20 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
-import { GraphQLModule } from '@nestjs/graphql';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { join } from 'node:path';
 import { CacheModule } from '@nestjs/cache-manager';
 import { S3Service } from './common/service';
 import { AuthenticationGuard, AuthorizationGuard } from './common/guard';
 import { ResponseInterceptor } from './common/interceptor';
+import { validateEnv } from './config';
 
 @Module({
   imports: [
     SharedAuthenticationModule , EventEmitterModule.forRoot(),
-    ConfigModule.forRoot({envFilePath: ['.env.development' , '.env.production'], isGlobal : true}),
+    ConfigModule.forRoot({envFilePath: `.env.${process.env.NODE_ENV ?? 'development'}`, isGlobal : true , validate : validateEnv}),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async(configService : ConfigService)=> ({
-        uri : configService.get<string>('DB_URI'),
+        uri : configService.get<string>('DB_URI' , {infer : true}),
         onConnectionCreate: (connection: Connection)=>{
           connection.on('connected' , ()=>console.log(`DB Connected successfuly✅ ✅`));
           connection.on('open', ()=> console.log('DB Connection have opened already❤️'))
