@@ -9,7 +9,6 @@ import { Connection } from 'mongoose';
 import { CacheModule } from '@nestjs/cache-manager';
 import { S3Service } from './common/service';
 import { AuthenticationGuard, AuthorizationGuard } from './common/guard';
-import { ResponseInterceptor } from './common/interceptor';
 import { validateEnv } from './config';
 
 @Module({
@@ -38,6 +37,6 @@ import { validateEnv } from './config';
     CacheModule.register({isGlobal : true , ttl : 10000}),
     ],
   controllers: [AppController],
-  providers: [AppService , S3Service , AuthorizationGuard , AuthenticationGuard , ResponseInterceptor],
+  providers: [AppService , S3Service , AuthorizationGuard , AuthenticationGuard],
 })
 export class AppModule {}
