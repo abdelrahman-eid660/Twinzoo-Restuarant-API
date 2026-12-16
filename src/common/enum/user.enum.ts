@@ -11,6 +11,7 @@ export enum ProviderEnum {
   GOOGLE,
 }
 export enum RoleEnum {
+  OWNER = 'OWNER',
   SUPERADMIN = 'superadmin',
   ADMIN = 'admin',
   SUPERVISOR = 'supervisor',
@@ -135,6 +136,7 @@ export enum PermissionEnum {
 }
 //=================== Roles Permissions ============================
 export const RolePermissions: Record<RoleEnum, PermissionEnum[]> = {
+  [RoleEnum.OWNER]: Object.values(PermissionEnum),
   [RoleEnum.SUPERADMIN]: Object.values(PermissionEnum),
   [RoleEnum.ADMIN]: [
     PermissionEnum.PAYMENT_VIEW,

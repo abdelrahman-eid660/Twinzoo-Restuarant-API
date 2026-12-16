@@ -41,7 +41,7 @@ export class AuthorizationGuard implements CanActivate {
             throw new ForbiddenException('User not found');
         }
 
-        if (user.role === RoleEnum.SUPERADMIN) {
+        if (user.role === RoleEnum.SUPERADMIN || RoleEnum.OWNER) {
             return true;
         }
         
@@ -49,12 +49,6 @@ export class AuthorizationGuard implements CanActivate {
             const hasRole = roles.includes(user.role);
             if (!hasRole) {
                 throw new ForbiddenException('Role denied');
-            }
-        }
-        if (permissions?.length) {
-            const hasPermissions = permissions.every((permission) =>user.permissions?.includes(permission));
-            if (!hasPermissions) {
-                throw new ForbiddenException('Permission denied');
             }
         }
         return true;

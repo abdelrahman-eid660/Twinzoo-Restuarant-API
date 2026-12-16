@@ -10,6 +10,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { S3Service } from './common/service';
 import { AuthenticationGuard, AuthorizationGuard } from './common/guard';
 import { validateEnv } from './config';
+import { ValidationCheckController } from './dev/test';
 
 @Module({
   imports: [
@@ -36,7 +37,7 @@ import { validateEnv } from './config';
     // }),
     CacheModule.register({isGlobal : true , ttl : 10000}),
     ],
-  controllers: [AppController],
+  controllers: [AppController , ValidationCheckController],
   providers: [AppService , S3Service , AuthorizationGuard , AuthenticationGuard],
 })
 export class AppModule {}

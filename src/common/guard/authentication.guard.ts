@@ -3,11 +3,10 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { Observable } from "rxjs";
 import { IS_PUBLIC_KEY, tokenTypeName } from "../decorator";
 import { TokenTypeEnum } from "../enum";
 import { IAuthReq, IAuthSocket } from "../interface";
-import { parseCookie } from 'cookie';
+import { parseCookie } from 'cookie-parser';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { TokenService } from "../service";
 
