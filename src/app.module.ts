@@ -11,7 +11,8 @@ import { S3Service } from './common/service';
 import { AuthenticationGuard, AuthorizationGuard } from './common/guard';
 import { validateEnv } from './config';
 import { ValidationCheckController } from './dev/test';
-import { UsersModule } from './modules';
+import { AuthModule, UsersModule } from './modules';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -36,7 +37,8 @@ import { UsersModule } from './modules';
     //   autoSchemaFile : join(process.cwd() , 'src/schema.gql'),
     //   context: ({req , res} : {req : Request , res : Response})=> ({req , res})
     // }),
-    CacheModule.register({isGlobal : true , ttl : 10000}),
+    CacheModule.register({isGlobal : true , ttl : 10000}), ThrottlerModule,
+    AuthModule
     ],
   controllers: [AppController , ValidationCheckController],
   providers: [AppService , S3Service , AuthorizationGuard , AuthenticationGuard],

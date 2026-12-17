@@ -6,9 +6,9 @@ import { ResponseInterceptor } from './common/interceptor';
 import { ValidationPipe } from '@nestjs/common';
 import { Env } from './config';
 import { ConfigService } from '@nestjs/config';
-import { validationExceptionFactory } from './common/pipe';
 import { AllExceptionsFilter } from './common/filter/all-exceptions.filter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { validationExceptionFactory } from './common/pipe';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(cookieParser())

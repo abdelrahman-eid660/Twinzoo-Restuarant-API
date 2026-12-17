@@ -1,10 +1,9 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { Observable } from "rxjs";
 import { IS_PUBLIC_KEY, PermissionName, RoleName } from "../decorator";
 import { PermissionEnum, RoleEnum } from "../enum";
-import { HUserDocument } from "src/DB/models";
 import { GqlExecutionContext } from "@nestjs/graphql";
+import { IUser } from "../interface";
 
 @Injectable()
 export class AuthorizationGuard implements CanActivate {
@@ -17,7 +16,7 @@ export class AuthorizationGuard implements CanActivate {
 
         const permissions = this.reflector.getAllAndOverride<PermissionEnum[]>(PermissionName,[context.getHandler(), context.getClass()]);
 
-        let user: HUserDocument | undefined;
+        let user: IUser | undefined;
         switch (context.getType<'http' | 'graphql' | 'ws'>()) {
             case 'graphql':
                 user = GqlExecutionContext.create(context).getContext().req?.user;
