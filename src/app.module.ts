@@ -11,6 +11,7 @@ import { S3Service } from './common/service';
 import { AuthenticationGuard, AuthorizationGuard } from './common/guard';
 import { validateEnv } from './config';
 import { ValidationCheckController } from './dev/test';
+import { UsersModule } from './modules';
 
 @Module({
   imports: [
