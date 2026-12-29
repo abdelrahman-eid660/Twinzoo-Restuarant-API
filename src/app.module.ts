@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { SharedAuthenticationModule } from './common/modules';
@@ -13,6 +13,7 @@ import { validateEnv } from './config';
 import { ValidationCheckController } from './dev/test';
 import { AuthModule, UsersModule } from './modules';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { TokenSourceMiddleware } from './dev/middle';
 
 @Module({
   imports: [
@@ -38,9 +39,13 @@ import { ThrottlerModule } from '@nestjs/throttler';
     //   context: ({req , res} : {req : Request , res : Response})=> ({req , res})
     // }),
     CacheModule.register({isGlobal : true , ttl : 10000}), ThrottlerModule,
-    AuthModule
+    AuthModule , UsersModule
     ],
   controllers: [AppController , ValidationCheckController],
   providers: [AppService , S3Service , AuthorizationGuard , AuthenticationGuard],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(TokenSourceMiddleware).forRoutes('*');
+  }
+}

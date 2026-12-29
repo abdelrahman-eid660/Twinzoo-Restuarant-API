@@ -28,6 +28,8 @@ const ARABIC_MESSAGES: Record<string, (englishMessage: string) => string> = {
   arrayMinSize: (m) => `يجب ألا تقل القائمة عن ${limit(m)} عنصراً`,
   arrayMaxSize: (m) => `يجب ألا تزيد القائمة عن ${limit(m)} عنصراً`,
   whitelistValidation: () => 'حقل غير مسموح به',
+  isStrongPassword:()=> 'كلمة المرور ضعيفة: 8 أحرف على الأقل وتشمل حرفاً كبيراً وصغيراً ورقماً ورمزاً',
+  length: ()=> 'الطول غير صحيح',
 };
 
 function flatten(errors: ValidationError[], parent = ''): FieldError[] {

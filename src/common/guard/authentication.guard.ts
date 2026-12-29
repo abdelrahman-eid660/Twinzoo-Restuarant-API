@@ -16,6 +16,7 @@ export class AuthenticationGuard implements CanActivate {
     constructor(private readonly reflector : Reflector , private readonly tokenService : TokenService){}
     async canActivate(context: ExecutionContext):Promise<boolean> {
         try {
+            
             const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY , [context.getHandler() , context.getClass()])
             if (isPublic) {
                 return true
@@ -40,7 +41,7 @@ export class AuthenticationGuard implements CanActivate {
                     if (tokenType === TokenTypeEnum.REFREASH) {
                         authorization = req.cookies?.refreshToken ?? req.headers.authorization as string;
                     }else{
-                        authorization = req.cookies?.refreshToken ?? req.headers.authorization as string;
+                        authorization = req.cookies?.accessToken ?? req.headers.authorization as string;
                     }
                     break
                 default:
@@ -49,7 +50,7 @@ export class AuthenticationGuard implements CanActivate {
                     if (tokenType === TokenTypeEnum.REFREASH) {
                       authorization = req.cookies?.refreshToken ?? req.headers.authorization as string;
                     }else{
-                        authorization = req.cookies?.refreshToken ?? req.headers.authorization as string;                    }
+                        authorization = req.cookies?.accessToken ?? req.headers.authorization as string;                    }
                     break;
             }     
             if (!authorization) {

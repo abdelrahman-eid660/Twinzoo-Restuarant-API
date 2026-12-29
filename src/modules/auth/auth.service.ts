@@ -26,12 +26,13 @@ export class AuthService {
     if (userExist) {
       throw new ConflictException('This account exists');
     }
-    const user = await this.userRepository.createOne({ data });
+    const hashedPassword = await this.secuirtyService.generateHsh(data.password)
+    const user = await this.userRepository.createOne({ data : {...data , password : hashedPassword} });
     void this.oTPService.generateOTPAndeSendotpEmail({email: user.email , expiredTime: 1}).catch(error => this.logger.error(error));
     return `Check from your gmail`;
   }
   async resendConfirmEmail({ email }: ResendOTPDTO): Promise<string> {
-    const user = await this.userRepository.findOne({filter: {email}});
+    const user = await this.userRepository.findOne({filter: {email , confirmedAt : {$exists : false}}});
     if (!user) {
       throw new ConflictException('Fail to find matching account');
     }
@@ -42,20 +43,21 @@ export class AuthService {
     return 'The code has been sent again, please check your email.';
   }
   async confirmEmail({ email, otp }: ConfirmOTPDTO): Promise<string> {
-    const user = await this.userRepository.findOne({filter: {email}});
+    const user = await this.userRepository.findOne({filter: {email , confirmedAt : {$exists : false}}});
     if (!user) {
       throw new ConflictException('Fail to find matching account');
     }
     await this.oTPService.verifyOTP({email,type: OTPTitleEnum.CONFIRMEMAIL,otp});
-    await user.save();
+    user.confirmedAt = new Date()
+    await user.save()
     return 'Confirm Email Successfuly';
   }
   async login( { email, password, FCM }: LoginDTO,issure: string): Promise<IGenerateToken> {
     await this.oTPService.isKeyBlocked({email,type: RedisTypeEnum.LOGIN,action: RedisActionsEnum.BLOCKLOGIN});
     await this.oTPService.maxKeyRequest({email,type: RedisTypeEnum.LOGIN,blockAction: RedisActionsEnum.BLOCKLOGIN,expiredTime: 5});
-    const user = await this.userRepository.findOne({filter: {email}});
+    const user = await this.userRepository.findOne({filter: {email , confirmedAt : {$exists : true}}});
     if (!user) {
-      throw new NotFoundException('');
+      throw new NotFoundException('This email not exists');
     }
     if (!(await this.secuirtyService.compareHash(password, user.password))) { 
       throw new BadRequestException('')
@@ -82,34 +84,16 @@ export class AuthService {
     return await this.tokenService.createLoginCredentials(user, issure);
   }
   async forgetPassword({ email }: ResendOTPDTO): Promise<string> {
-    const user = await this.userRepository.findOne({
-      filter: {
-        email,
-      },
-    });
+    const user = await this.userRepository.findOne({filter: {email , isActive : true}});
     if (!user) {
       throw new NotFoundException('Fail to find matching account');
     }
-    await this.oTPService.isKeyExpired({
-      email,
-      type: RedisTypeEnum.FORGETPASSWORD,
-    });
-    await this.oTPService.generateOTPAndeSendotpEmail({
-      email,
-      expiredTime: 2,
-      title: OTPTitleEnum.FORGETPASSWORD,
-      subject: OTPSubjectEnum.FORGETPASSWORD,
-    });
+    await this.oTPService.isKeyExpired({email,type: RedisTypeEnum.FORGETPASSWORD});
+    await this.oTPService.generateOTPAndeSendotpEmail({email,expiredTime: 1,title: OTPTitleEnum.FORGETPASSWORD,subject: OTPSubjectEnum.FORGETPASSWORD});
     return 'OTP sent to your email';
   }
   async confirmForgetPassword({ email, otp }: ConfirmOTPDTO): Promise<string> {
-    const user = await this.userRepository.findOne({
-      filter: {
-        email,
-        confirmedAt: { $exists: false },
-        provider: ProviderEnum.SYSTEM,
-      },
-    });
+    const user = await this.userRepository.findOne({filter: {email,isActive : true}});
     if (!user) {
       throw new ConflictException('Fail to find matching account');
     }
@@ -120,34 +104,20 @@ export class AuthService {
     return 'OTP verified successfully';
   }
   async resetPassword({ email, password }: ResetPasswordDTO): Promise<string> {
-    const user = await this.userRepository.findOne({
-      filter: {
-        email,
-        confirmedAt: { $exists: true },
-        provider: ProviderEnum.SYSTEM,
-      },
-    });
+    const user = await this.userRepository.findOne({filter: {email,isActive : true}});
     if (!user) {
       throw new NotFoundException('Fail to find matching account');
     }
-    const session = await this.redis.get({
-      key: this.redis.RedisKey({
-        type: RedisTypeEnum.RESETPASSWORD,
-        key: email,
-      }),
-    });
+    const session = await this.redis.get({key: this.redis.RedisKey({type: RedisTypeEnum.RESETPASSWORD , key: email})});
     if (!session) {
       throw new UnauthorizedException('Invalid reset session');
     }
     const newPassword = password;
-    const checkSamePassword = await this.secuirtyService.compareHash(
-      newPassword,
-      user.password
-    );
+    const checkSamePassword = await this.secuirtyService.compareHash(newPassword,user.password);
     if (checkSamePassword) {
       throw new ConflictException("This password used befor you can't use it");
     }
-    user.password = newPassword;
+    user.password = await this.secuirtyService.generateHsh(newPassword);
     user.passwordChangedAt = new Date(Date.now());
     await user.save();
     return 'Password changed Successfuly';

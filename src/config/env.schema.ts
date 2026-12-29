@@ -1,12 +1,14 @@
 import { plainToInstance } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsString,
   Matches,
   Max,
   Min,
+  MinLength,
   ValidateIf,
   validateSync,
 } from 'class-validator';
@@ -44,6 +46,32 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty({ message: 'REDIS_URI is required when CACHE_DRIVER=redis' })
   REDIS_URI?: string;
+
+  @IsString()
+  @MinLength(32)
+  ACCESS_TOKEN_SECRET!: string;
+
+  @IsString()
+  @MinLength(32)
+  REFRESH_TOKEN_SECRET!: string;
+
+  // seconds
+  @IsInt()
+  @Min(60)
+  ACCESS_EXPIRES_IN: number = 900; // 15 minutes
+
+  @IsInt()
+  @Min(3600)
+  REFRESH_EXPIRES_IN: number = 2592000; // 30 days
+
+  @IsString()
+  @IsNotEmpty()
+  JWT_ISSUER: string = 'restaurant-api';
+
+  // Browsers drop `Secure` cookies on plain http (e.g. http://192.168.x.x).
+  // Set to 'false' only for local http, never in production over https.
+  @IsIn(['true', 'false'])
+  COOKIE_SECURE: string = 'true';
 }
 
 export type Env = EnvironmentVariables;
@@ -65,3 +93,4 @@ export function validateEnv(config: Record<string, unknown>): Env {
   }
   return validated;
 }
+

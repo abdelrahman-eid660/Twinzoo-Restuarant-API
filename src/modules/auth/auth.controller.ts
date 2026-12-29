@@ -3,16 +3,19 @@ import {Body,Controller,Patch,Post,Req,Res,} from '@nestjs/common';
 import {ConfirmOTPDTO,LoginDTO,ResendOTPDTO,ResetPasswordDTO,SignupDTO} from './dto/auth.dto';
 import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
+import { ResponseMessage } from 'src/common/decorator';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('signup')
+  @ResponseMessage('تم إنشاء الحساب بنجاح')
   async signup(@Body()body: SignupDTO): Promise<string> {
     return await this.authService.signup(body);
   }
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Patch('resend-Confirm-OTP')
+  @ResponseMessage('تم إرسال رمز التحقق برجاء التحقق من بريدك الالكتروني')
   async resendConfirmEmail(@Body() body: ResendOTPDTO): Promise<string> {
     return await this.authService.resendConfirmEmail(body);
   }

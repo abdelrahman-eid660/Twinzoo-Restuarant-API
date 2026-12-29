@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { BusinessException } from '../exception/business.exception';
-import { FieldError } from '../pipe/validation-exception.factory';
+import { FieldError } from '../pipe/validation-exception.factory.pipe';
 
 const DEFAULTS: Record<number, { code: string; message: string }> = {
   400: { code: 'BAD_REQUEST', message: 'طلب غير صالح' },

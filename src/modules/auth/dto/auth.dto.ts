@@ -67,7 +67,7 @@ export class ResendOTPDTO {
 }
 export class ConfirmOTPDTO extends ResendOTPDTO {
   @IsNotEmpty()
-  @Length(6)
+  @Length(4)
   otp!: string;
 }
 export class ForgetPasswordDTO {

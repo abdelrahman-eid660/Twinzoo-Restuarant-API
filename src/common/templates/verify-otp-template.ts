@@ -8,129 +8,376 @@ export class VerifyOTPTemplate {
   private FACEBOOK_LINK!: string;
   private INSTAGRAM_LINK!: string;
   private TWITER_LINK!: string;
+
   constructor(private readonly configService: ConfigService) {
-    this.APPLICATION_NAME = this.configService.get<string>(
-      'APPLICATION_NAME'
-    ) as string;
-    this.FACEBOOK_LINK = this.configService.get<string>(
-      'FACEBOOK_LINK'
-    ) as string;
-    this.INSTAGRAM_LINK = this.configService.get<string>(
-      'INSTAGRAM_LINK'
-    ) as string;
-    this.TWITER_LINK = this.configService.get<string>('TWITER_LINK') as string;
+    this.APPLICATION_NAME =
+      this.configService.get<string>('APPLICATION_NAME') || 'Restaurant';
+
+    this.FACEBOOK_LINK = this.configService.get<string>('FACEBOOK_LINK') || '';
+
+    this.INSTAGRAM_LINK =
+      this.configService.get<string>('INSTAGRAM_LINK') || '';
+
+    this.TWITER_LINK = this.configService.get<string>('TWITER_LINK') || '';
   }
-  //================ Html template ==============================
-  verifyOTPTemplate({
-    code,
-    title = 'Verify Your Account',
-    expiredTime = 10,
-  }: VerifyOTPTemplateParams): string {
+
+  // ================= HTML TEMPLATE =================
+  verifyOTPTemplate({code,title = 'Verify Your Account',expiredTime = 10}: VerifyOTPTemplateParams): string {
+    const year = new Date().getFullYear();
     return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>${title} | ${this.APPLICATION_NAME}</title>
-</head>
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light" />
+        <title>${title} | ${this.APPLICATION_NAME}</title>
+      </head>
 
-<body style="margin:0; padding:0; background:#0f172a; font-family:Arial,sans-serif;">
+      <body style=" margin:0; padding:0; background-color:#f5f1eb; font-family:Arial,Helvetica,sans-serif;">
 
-<!-- Background -->
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a; padding:40px 10px;">
+<table
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  border="0"
+  style="background-color:#f5f1eb;padding:35px 12px;"
+>
 <tr>
 <td align="center">
 
-<!-- Container -->
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff; border-radius:16px; overflow:hidden;">
+  <!-- MAIN CONTAINER -->
 
-<!-- HEADER -->
-<tr>
-<td style="background:linear-gradient(135deg,#4f46e5,#7c3aed); padding:30px; text-align:center; color:#fff;">
-  <div style="font-size:26px; font-weight:bold;">🛒 ${this.APPLICATION_NAME}</div>
-  <div style="margin-top:8px; font-size:14px; opacity:0.9;">${title}</div>
-</td>
-</tr>
+  <table
+    width="100%"
+    cellpadding="0"
+    cellspacing="0"
+    border="0"
+    style="
+      max-width:580px;
+      background-color:#ffffff;
+      border-radius:18px;
+      overflow:hidden;
+    "
+  >
 
-<!-- BODY -->
-<tr>
-<td style="padding:40px 30px; text-align:center;">
+    <!-- HEADER -->
 
-<h2 style="margin:0; color:#111827;">Verify Your Email</h2>
+    <tr>
+      <td
+        align="center"
+        style="
+          background-color:#171717;
+          padding:35px 20px 30px;
+          border-bottom:4px solid #d69b45;
+        "
+      >
 
-<p style="color:#6b7280; font-size:14px; margin-top:10px;">
-Use this OTP code to continue your request
-</p>
+        <div style="
+          font-size:34px;
+          margin-bottom:12px;
+        ">
+          🍽️
+        </div>
 
-<!-- OTP BOX -->
-<div style="
-  margin:30px auto;
-  display:inline-block;
-  background:#f3f4f6;
-  padding:18px 30px;
-  font-size:32px;
-  letter-spacing:10px;
-  font-weight:bold;
-  color:#111827;
-  border-radius:12px;
-  border:1px dashed #c7c7c7;
-">
-  ${code}
-</div>
+        <h1 style="
+          margin:0;
+          color:#ffffff;
+          font-size:27px;
+          font-weight:800;
+          letter-spacing:1px;
+        ">
+          ${this.APPLICATION_NAME}
+        </h1>
 
-<p style="font-size:13px; color:#6b7280;">
-This code expires in <b style="color:#4f46e5;">${expiredTime} minutes</b>
-</p>
+        <p style="
+          margin:10px 0 0;
+          color:#d69b45;
+          font-size:12px;
+          letter-spacing:3px;
+          text-transform:uppercase;
+        ">
+          Delicious Moments
+        </p>
 
-<!-- BUTTON -->
-<a href="#"
-   style="
-    display:inline-block;
-    margin-top:20px;
-    padding:12px 28px;
-    background:#4f46e5;
-    color:#ffffff;
-    text-decoration:none;
-    border-radius:8px;
-    font-weight:bold;
-   ">
-  Go to ${this.APPLICATION_NAME}
-</a>
+      </td>
+    </tr>
 
-<!-- WARNING -->
-<p style="margin-top:25px; font-size:12px; color:#9ca3af;">
-If you didn't request this email, you can safely ignore it.
-</p>
+    <!-- BODY -->
 
-<!-- SOCIAL -->
-<div style="margin-top:35px;">
-  <p style="font-size:12px; color:#9ca3af;">Follow us</p>
+    <tr>
+      <td
+        align="center"
+        style="padding:40px 25px 35px;"
+      >
 
-  <a href="https://www.facebook.com/abd.diesel.2025/" target="_blank" style="margin:0 6px;">
-    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="28"/>
-  </a>
+        <p style="
+          margin:0 0 12px;
+          color:#d69b45;
+          font-size:12px;
+          font-weight:bold;
+          letter-spacing:2px;
+          text-transform:uppercase;
+        ">
+          Welcome to our restaurant
+        </p>
 
-  <a href="${this.INSTAGRAM_LINK}" target="_blank" style="margin:0 6px;">
-    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" width="28"/>
-  </a>
+        <h2 style="
+          margin:0;
+          color:#222222;
+          font-size:25px;
+          font-weight:800;
+        ">
+          ${title}
+        </h2>
 
-  <a href="${this.TWITER_LINK}" target="_blank" style="margin:0 6px;">
-    <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" width="28"/>
-  </a>
-</div>
+        <p style="
+          margin:15px 0 0;
+          color:#777777;
+          font-size:14px;
+          line-height:25px;
+        ">
+          We're happy to have you with us!
+          Please use the verification code below
+          to complete your request.
+        </p>
 
-</td>
-</tr>
+        <!-- OTP SECTION -->
 
-<!-- FOOTER -->
-<tr>
-<td style="background:#f9fafb; text-align:center; padding:20px; font-size:11px; color:#6b7280;">
-  © ${new Date().getFullYear()} ${this.APPLICATION_NAME} • All rights reserved
-</td>
-</tr>
+        <table
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="
+            margin-top:30px;
+            background-color:#faf7f2;
+            border:1px solid #eee3d3;
+            border-radius:14px;
+          "
+        >
+          <tr>
+            <td align="center" style="padding:25px 15px;">
 
-</table>
+              <p style="
+                margin:0 0 15px;
+                color:#777777;
+                font-size:12px;
+                font-weight:bold;
+                letter-spacing:2px;
+              ">
+                YOUR VERIFICATION CODE
+              </p>
+
+              <div style="
+                display:inline-block;
+                padding:15px 22px;
+                background-color:#ffffff;
+                border:1px dashed #d69b45;
+                border-radius:10px;
+                color:#171717;
+                font-size:34px;
+                font-weight:800;
+                letter-spacing:9px;
+                font-family:Arial,Helvetica,sans-serif;
+              ">
+                ${code}
+              </div>
+
+              <p style="
+                margin:18px 0 0;
+                color:#888888;
+                font-size:12px;
+              ">
+                This code will expire in
+                <strong style="color:#d18b2e;">
+                  ${expiredTime} minutes
+                </strong>
+              </p>
+
+            </td>
+          </tr>
+        </table>
+
+        <!-- SECURITY NOTICE -->
+
+        <table
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="margin-top:25px;"
+        >
+          <tr>
+            <td align="center">
+
+              <p style="
+                margin:0;
+                color:#999999;
+                font-size:12px;
+                line-height:21px;
+              ">
+                🔒 For your security, never share this code
+                with anyone, including our staff.
+              </p>
+
+            </td>
+          </tr>
+        </table>
+
+        <p style="
+          margin:25px 0 0;
+          color:#777777;
+          font-size:13px;
+          line-height:22px;
+        ">
+          If you didn't request this code,
+          you can safely ignore this email.
+        </p>
+
+      </td>
+    </tr>
+
+    <!-- FOOTER -->
+
+    <tr>
+      <td
+        align="center"
+        style="
+          background-color:#171717;
+          padding:28px 20px;
+        "
+      >
+
+        <p style="
+          margin:0;
+          color:#d69b45;
+          font-size:16px;
+          font-weight:bold;
+        ">
+          ${this.APPLICATION_NAME}
+        </p>
+
+        <p style="
+          margin:10px 0 20px;
+          color:#aaaaaa;
+          font-size:12px;
+        ">
+          Good Food. Great Moments.
+        </p>
+
+        <!-- SOCIAL LINKS -->
+
+        <table
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          align="center"
+        >
+          <tr>
+
+            ${
+              this.FACEBOOK_LINK
+                ? `
+            <td style="padding:0 8px;">
+              <a
+                href="${this.FACEBOOK_LINK}"
+                target="_blank"
+                style="
+                  color:#d69b45;
+                  text-decoration:none;
+                  font-size:12px;
+                "
+              >
+                Facebook
+              </a>
+            </td>
+            `
+                : ''
+            }
+
+            ${
+              this.INSTAGRAM_LINK
+                ? `
+            <td style="padding:0 8px;">
+              <a
+                href="${this.INSTAGRAM_LINK}"
+                target="_blank"
+                style="
+                  color:#d69b45;
+                  text-decoration:none;
+                  font-size:12px;
+                "
+              >
+                Instagram
+              </a>
+            </td>
+            `
+                : ''
+            }
+
+            ${
+              this.TWITER_LINK
+                ? `
+            <td style="padding:0 8px;">
+              <a
+                href="${this.TWITER_LINK}"
+                target="_blank"
+                style="
+                  color:#d69b45;
+                  text-decoration:none;
+                  font-size:12px;
+                "
+              >
+                Twitter
+              </a>
+            </td>
+            `
+                : ''
+            }
+
+          </tr>
+        </table>
+
+        <div style="
+          height:1px;
+          background-color:#333333;
+          margin:22px 0 18px;
+        "></div>
+
+        <p style="
+          margin:0;
+          color:#777777;
+          font-size:11px;
+          line-height:20px;
+        ">
+          © ${year} ${this.APPLICATION_NAME}.
+          All rights reserved.
+        </p>
+
+        <p style="
+          margin:5px 0 0;
+          color:#666666;
+          font-size:10px;
+        ">
+          Made with ❤️ for food lovers.
+        </p>
+
+      </td>
+    </tr>
+
+  </table>
+
+  <!-- OUTSIDE FOOTER -->
+
+  <p style="
+    margin:20px 0 0;
+    color:#999999;
+    font-size:11px;
+    text-align:center;
+  ">
+    Thank you for choosing ${this.APPLICATION_NAME}
+  </p>
 
 </td>
 </tr>

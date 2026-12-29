@@ -72,5 +72,6 @@ export class OTPService{
             throw new ConflictException('رمز التحقق (OTP) غير صحيح.');
         }
         void this.redis.deleteKey(this.redis.RedisKey({type,key: email}));
+        void this.redis.deleteKey(this.redis.RedisKey({type : RedisActionsEnum.BLOCKREQUEST,key: email}));
     }
 }
